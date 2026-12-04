@@ -11,12 +11,12 @@ chegar, **`/encerrar`** ao sair — definidos em `.claude/commands/`, versionado
 duas máquinas. Se ele estiver velho, confie no `git log` e nos docs, e diga ao
 usuário que ele estava desatualizado.
 
-Última atualização: 29/09/2026, madrugada, bancada em casa (depois do merge #87).
+Última atualização: 04/12/2026, retomada sem placa (depois do merge #93).
 
 ## Ao abrir numa máquina
 
-1. `git fetch && git switch developer && git pull` — `main` e `developer` iguais em
-   29/09/2026 (última promoção: #87)
+1. `git fetch && git switch developer && git pull` — tudo do `developer` está
+   na `main` (última promoção: #93, que só acrescenta o merge de promoção)
 2. Porta serial diferente da versionada? `platformio_override.ini` na raiz, ignorado pelo git,
    com `upload_port` e `monitor_port` em `[env:esp-wrover-kit]` (débito 20). O
    `scripts/serial_monitor.py` lê a mesma chave. **Abrir a porta reinicia a placa** (ver
@@ -85,6 +85,16 @@ Fechado em 28–29/09 (#86 e #87, promovido):
   confirmação e 4,5 h com zero avisos. Custo: ~3 KB de heap interno. Detalhe no débito 13.
   **O #86 mudou o `sdkconfig.defaults`**: primeira compilação em qualquer máquina falha pelo
   débito 26, como deve
+
+Fechado em 29/09–03/10 (#90 a #93, promovido):
+
+- **Código da unidade com até 12 caracteres** e minúscula automática ao digitar na página (#90)
+- **ADR-0001** (`docs/adr/`, status `proposed`): integração do WireGuard na placa, Fase 10. O
+  spike que a embasa está na branch **`tmp/spike-wireguard`** (`infra/wg_spike`, "wip … do not
+  merge", último commit de 03/10 sobre o `ac66e6f`). **Nunca mergear**
+- **Janela TCP do lwIP em 16 KB** (#92, `CONFIG_LWIP_TCP_WND_DEFAULT`/`RECVMBOX_SIZE`).
+  **O #92 mudou o `sdkconfig.defaults`**: primeira compilação em qualquer máquina falha pelo
+  débito 26, como deve. Ainda **não gravado na placa**
 
 A placa da bancada roda **`f8a4f9c`** (o `developer`), com a telemetria ligada como `bancada1`
 **a 3600 s** — sobra do teste; voltar pela página ao intervalo desejado. O `App version` do boot
