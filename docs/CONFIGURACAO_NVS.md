@@ -31,7 +31,7 @@ os nomes abreviados (`wifi_pass` e não `wifi_password`).
 | `admin_user` | `admin_user` | String | `admin` | não pode ser vazio |
 | `admin_pass` | `admin_password` | String | sorteada no 1º boot | mínimo 8 caracteres |
 | `admin_pend` | `admin_password_pending` | bool | `true` no provisionamento | interno, ver abaixo |
-| `tz` | `timezone` | String | `<-03>3` (Brasília) | precisa ser uma das opções de `domain/timezone.h` |
+| `tz` | `timezone` | String | `BRT3` (Brasília) | precisa ser uma das opções de `domain/timezone.h` |
 | `bat_ratio` | `battery_divider_ratio` | float | `BATTERY_VOLTAGE_DIVIDER_RATIO` (2.19) | entre 1.4 e 10.0 |
 | `tlm_on` | `telemetry_enabled` | bool | `false` | — |
 | `mqtt_host` | `mqtt_host` | String | vazio | nome DNS ou IPv4 (letra, dígito, `.`, `-`), até 253; obrigatório com `tlm_on` |

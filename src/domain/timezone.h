@@ -33,5 +33,12 @@ size_t timezoneOptionCount();
 
 bool isKnownTimezone(const String& posix);
 
+// Converte o valor que versoes antigas gravaram (`<-03>3`) no atual (`BRT3`). Qualquer
+// outra string volta intacta, inclusive a invalida: quem reprova e o validate().
+//
+// A forma com colchetes e POSIX valido, mas o newlib do ESP-IDF nao a entende e inverte o
+// sinal do fuso. Por isso a tabela usa nome alfabetico + deslocamento, que todo parser le.
+String normalizeLegacyTimezone(const String& stored);
+
 // Rotulo correspondente, ou nullptr quando o valor nao esta na tabela.
 const char* timezoneLabel(const String& posix);

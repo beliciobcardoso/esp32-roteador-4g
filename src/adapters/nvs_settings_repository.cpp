@@ -4,6 +4,7 @@
 
 #include "../../include/config.h"
 #include "../domain/settings_migration.h"
+#include "../domain/timezone.h"
 
 namespace {
 const char* kKeyConfigured = "configured";
@@ -86,7 +87,9 @@ bool NvsSettingsRepository::load(RouterSettings& out) {
   // Defaults que o degrau 2 -> 3 sobrescreve. Ficam invalidos de proposito: se o degrau
   // nao rodar por engano, o validate() reprova em vez de a placa operar com fuso errado e
   // bateria lida como 0 V.
-  stored.timezone = prefs.getString(kKeyTimezone, "");
+  // Placa gravada antes da correcao do fuso traz "<-03>3"; converte em memoria e a NVS se
+  // atualiza no proximo save(), como o resto da migracao.
+  stored.timezone = normalizeLegacyTimezone(prefs.getString(kKeyTimezone, ""));
   stored.battery_divider_ratio = prefs.getFloat(kKeyBatteryRatio, 0.0f);
   stored.telemetry_enabled = prefs.getBool(kKeyTelemetryOn, false);
   stored.mqtt_host = prefs.getString(kKeyMqttHost, "");
