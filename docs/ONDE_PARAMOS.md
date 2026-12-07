@@ -11,17 +11,19 @@ chegar, **`/encerrar`** ao sair — definidos em `.claude/commands/`, versionado
 duas máquinas. Se ele estiver velho, confie no `git log` e nos docs, e diga ao
 usuário que ele estava desatualizado.
 
-Última atualização: 04/12/2026, retomada sem placa (depois do merge #93).
+Última atualização: 07/12/2026, no trabalho, com placa (depois do merge #94).
 
 ## Ao abrir numa máquina
 
 1. `git fetch && git switch developer && git pull` — tudo do `developer` está
-   na `main` (última promoção: #93, que só acrescenta o merge de promoção)
+   na `main` (última promoção: #93; o #94 é só este arquivo e ainda não foi promovido). **Criar
+   branch sempre de `origin/developer`**: o `main`/`developer` locais podem estar velhos, e em
+   07/12 uma branch saiu de um `main` local antigo, sem o `serial_monitor.py`
 2. Porta serial diferente da versionada? `platformio_override.ini` na raiz, ignorado pelo git,
    com `upload_port` e `monitor_port` em `[env:esp-wrover-kit]` (débito 20). O
    `scripts/serial_monitor.py` lê a mesma chave. **Abrir a porta reinicia a placa** (ver
    "Bancada"): não reabrir o monitor no meio de um teste
-3. `pio test -e native` (270 testes) e `pio run`. **O #56 mudou o `sdkconfig.defaults`**: na
+3. `pio test -e native` (274 testes, 07/12) e `pio run`. **O #56 mudou o `sdkconfig.defaults`**: na
    primeira compilação depois dele, em qualquer máquina, o build falha pelo débito 26, como
    deve. Rodar o que a mensagem indica: `rm -f sdkconfig.esp-wrover-kit && rm -rf .pio && pio run`
 4. Relatar o resultado ao usuário e sugerir o próximo trabalho — **sem começar antes de ele
@@ -96,8 +98,21 @@ Fechado em 29/09–03/10 (#90 a #93, promovido):
   **O #92 mudou o `sdkconfig.defaults`**: primeira compilação em qualquer máquina falha pelo
   débito 26, como deve. Ainda **não gravado na placa**
 
-A placa da bancada roda **`f8a4f9c`** (o `developer`), com a telemetria ligada como `bancada1`
-**a 3600 s** — sobra do teste; voltar pela página ao intervalo desejado. O `App version` do boot
+Fechado em 07/12/2026:
+
+- **Fuso 6 h adiantado, corrigido** ([PR #95](https://github.com/beliciobcardoso/esp32-roteador-4g/pull/95),
+  **aberto, não mergeado**): o newlib do ESP-IDF não lê `<-03>3` e mostrava Brasília em UTC+3.
+  A tabela passou a `BRT3`/`AMT4`/`ACT5`/`FNT2`, com conversão do valor antigo da NVS ao ler.
+  Validado em placa (relógio igual ao do PC). Os testes nativos rodam no glibc e não pegam
+  isso; `test_no_option_uses_angle_brackets` trava. Não investiguei por que o PRD 07 registra
+  hora certa em 20/09
+- **Mapa da frota no Grafana** (`telemetria-mqtt`#47, mergeado): painel geomap no dashboard
+  Frota, vazio até o firmware publicar posição (ver Fase 11)
+
+A placa da bancada roda a **captura GNSS `b1ef5f0`** (branch `tmp/captura-gnss-antena`, nunca
+mergear), no escritório, com a antena de GNSS instalada. Essa branch é anterior ao #95, então a
+hora na página dela sai com o fuso errado. Antes da captura rodava `f8a4f9c`, com a telemetria
+ligada como `bancada1` **a 3600 s** — sobra do teste; voltar pela página ao intervalo desejado. O `App version` do boot
 vale como prova de versão. Heap interno com PPP, AP e TLS de pé: livre ~170 KB, mínimo desde o
 boot ~156 KB (29/09, com o ISR da UART em IRAM; ~3 KB abaixo de antes). Depois de um OTA, mínimo
 de 150 212 B.
@@ -117,9 +132,9 @@ Servidor, painéis e alertas: [telemetria-mqtt](https://github.com/beliciobcardo
 Cadastro de unidade pelo `registrar-unidade` no container do broker (Terminal do Coolify).
 A `bancada1` já está cadastrada; a senha está na NVS da placa da bancada.
 
-**No trabalho (com placa), se a antena de GNSS tiver chegado:** Fase 11 pela captura de
-`+CGNSSINFO`. Sem antena, a Fase 10 (acesso remoto, [PRD 13](prd/13-acesso-remoto.md)) é a
-próxima fase grande.
+**Revisar e mergear o PR #95 (fuso).** Em seguida, **no trabalho, com a placa:** repetir a
+captura GNSS com a antena virada (cerâmico para cima) e a placa reiniciada — detalhes na Fase 11.
+Sem placa, a Fase 10 (acesso remoto, [PRD 13](prd/13-acesso-remoto.md)) é a próxima fase grande.
 
 ## Pendências
 
@@ -144,17 +159,35 @@ Decidido em 25/09/2026, e registrado no PRD 14 (seções "Segurança" e "Conven�
   o handshake
 
 
-### Fase 11 — GNSS (PRD 15): pausada, esperando hardware
+### Fase 11 — GNSS (PRD 15): antena instalada, ainda sem fix
 
-Falta comprar uma **antena de GNSS ativa**, conector IPEX/U.FL, com cabo que alcance o lado de
-fora da janela. O IPEX marcado `GNSS` existe na PCB e estava vazio.
+A antena de GNSS ativa chegou e está no conector IPEX `GNSS` (encaixe conferido pelo usuário).
+A captura está na branch **`tmp/captura-gnss-antena`** (commit `b1ef5f0`, "wip … do not merge",
+sobre o `fae18e3`, publicada em 07/12). **Nunca mergear.** Segura o PPP por até 15 min no boot e
+mostra o resultado na linha "Captura GNSS (temporário)" da página, porque a placa vai para fora
+na bateria. A `tmp/captura-gnss` (`1722f0c`, sobre `86357f4`) é a versão antiga, com conflito
+contra o `developer`: usar a `-antena`.
 
-A captura de bancada está na branch **`tmp/captura-gnss`** (commit `1722f0c`, "wip … do not
-merge", sobre `86357f4`). **Nunca mergear.** Para usar: branch `tmp/` nova a partir do
-`developer` atual e cherry-pick do `1722f0c`; o `developer` andou muito depois (#54 trocou
-todos os `Serial.print*` por `logSerial`), então conta com conflito. Ela segura o PPP por até
-15 min no boot e mostra o resultado numa linha temporária da página, porque a placa vai para a
-janela na bateria, longe do USB.
+Medido em 07/12/2026, com a antena de verdade:
+
+- **Bancada, em recinto fechado:** 0 satélites
+- **Janela:** 36 vistos, 36 com sinal, SNR máx. **33 dB**, 0 fixes em 896 s — receptor vivo, sinal
+  fraco (vidro). Um fix pede SNR bem acima disso
+- **Fora, na bateria a 21% (3,73 V):** **0 vistos**, pior que a janela. Pela foto, a antena
+  estava com a tampa prateada (blindagem do LNA) para cima, ou seja, **cerâmico para baixo**,
+  apoiado em superfície metálica. **Hipótese, não confirmada**; bateria baixa também não foi
+  descartada
+
+**Próximo passo:** virar a antena (cerâmico para cima), ligar pelo USB ou bateria carregada,
+reiniciar a placa (a captura só roda no boot) e esperar ~15 min. SNR acima de ~40 dB com fix:
+registrar o `+CGNSSINFO` como caso de teste do parser e seguir para o firmware publicar posição.
+SNR bom sem fix: investigar a configuração do receptor. Mesmo 0 vistos com tudo certo: suspeitar
+da antena. Só depois, a migração para CMUX.
+
+**Mapa no Grafana depende do firmware.** O painel do `telemetria-mqtt`#47 consulta
+`router_gnss_latitude_degrees` e `router_gnss_longitude_degrees`: nomes escolhidos ali, que o
+PRD 15 **não define** — fixar no PRD 15 ao implementar a publicação (o Telegraf transforma a
+chave do payload no nome da métrica).
 
 Achados de bancada **ainda não registrados no PRD 15** — registrar junto com o primeiro fix:
 
@@ -163,13 +196,9 @@ Achados de bancada **ainda não registrados no PRD 15** — registrar junto com 
 - O NMEA é 4.1, com campo de signal ID: `$GPGSV,1,1,00,0*65`. Sai na UART com
   `AT+CGNSSNMEA=0,0,0,1,0,0,0,0` (só GSV), `AT+CGNSSPORTSWITCH=0,1` e `AT+CGNSSTST=1`.
   **Desligar com `AT+CGNSSTST=0` antes do modo dados**, ou o NMEA corrompe o PPP
-- Na bancada, 0 satélites. Na janela, 17 vistos com SNR máximo de 16 dB e nenhum fix — mas com
-  uma antena que **não era de GNSS**, então o número não mede o receptor
 - O PPP subiu normalmente com o GNSS ligado. Não é o teste de convivência completo, que pede
   fix e tráfego ao mesmo tempo
-
-Próximo passo com a antena: capturar `+CGNSSINFO` real em modo comando, antes do PPP — ela vira
-o caso de teste do parser —, e só depois a migração para CMUX.
+- As medidas de 07/12 acima (36 vistos/SNR 33 na janela)
 
 ### Débitos abertos
 
@@ -214,3 +243,10 @@ o caso de teste do parser —, e só depois a migração para CMUX.
   com `0xE9`**, senão a placa recusa no primeiro bloco e o caminho que se queria medir nem
   roda. O limite do slot (1.900.544 B) cai em 45% de um arquivo de 4 MiB, então cortar abaixo
   disso dá abort puro
+- **Porta presa por logger meu:** um `serial_monitor.py --log` esquecido segura a porta e o
+  `pio run -t upload` falha com "Could not exclusively lock port". `fuser` dá o PID; conferir o
+  comando antes de encerrar com `kill -INT`
+- **`git push` falhando por credencial (neste computador, 07/12):** o helper aponta para
+  `/home/belicio-cardoso/.local/bin/gh`, que não existe (o home real é `belicio_cardoso`).
+  Contorno sem mexer na config: `git -c credential.helper= -c credential.helper='!gh auth
+  git-credential' push ...`
