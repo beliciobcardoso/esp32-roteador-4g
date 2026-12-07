@@ -81,6 +81,34 @@ void test_an_unknown_timezone_has_no_label() {
   TEST_ASSERT_NULL(timezoneLabel(String("America/Sao_Paulo")));
 }
 
+// Newlib do ESP-IDF le "<-03>3" como UTC+3. Nenhuma entrada da tabela pode ter colchete, ou
+// o erro volta e os testes nativos (glibc, que aceita colchete) nao percebem.
+void test_no_option_uses_angle_brackets() {
+  for (size_t i = 0; i < timezoneOptionCount(); ++i) {
+    TEST_ASSERT_NULL(std::strchr(timezoneOptions()[i].posix, '<'));
+  }
+}
+
+void test_a_legacy_value_becomes_the_current_one() {
+  TEST_ASSERT_EQUAL_STRING("BRT3", normalizeLegacyTimezone(String("<-03>3")).c_str());
+  TEST_ASSERT_EQUAL_STRING("AMT4", normalizeLegacyTimezone(String("<-04>4")).c_str());
+  TEST_ASSERT_EQUAL_STRING("ACT5", normalizeLegacyTimezone(String("<-05>5")).c_str());
+  TEST_ASSERT_EQUAL_STRING("FNT2", normalizeLegacyTimezone(String("<-02>2")).c_str());
+}
+
+void test_every_legacy_value_normalizes_to_a_known_timezone() {
+  const char* legacy[] = {"<-03>3", "<-04>4", "<-05>5", "<-02>2"};
+  for (const char* value : legacy) {
+    TEST_ASSERT_TRUE(isKnownTimezone(normalizeLegacyTimezone(String(value))));
+  }
+}
+
+void test_a_current_or_invalid_value_is_left_alone() {
+  TEST_ASSERT_EQUAL_STRING("BRT3", normalizeLegacyTimezone(String("BRT3")).c_str());
+  TEST_ASSERT_EQUAL_STRING("", normalizeLegacyTimezone(String("")).c_str());
+  TEST_ASSERT_EQUAL_STRING("lixo", normalizeLegacyTimezone(String("lixo")).c_str());
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_the_table_is_not_empty);
@@ -93,5 +121,9 @@ int main(int, char**) {
   RUN_TEST(test_a_label_is_not_a_timezone);
   RUN_TEST(test_the_label_of_a_known_timezone_is_returned);
   RUN_TEST(test_an_unknown_timezone_has_no_label);
+  RUN_TEST(test_no_option_uses_angle_brackets);
+  RUN_TEST(test_a_legacy_value_becomes_the_current_one);
+  RUN_TEST(test_every_legacy_value_normalizes_to_a_known_timezone);
+  RUN_TEST(test_a_current_or_invalid_value_is_left_alone);
   return UNITY_END();
 }

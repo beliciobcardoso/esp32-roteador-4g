@@ -50,10 +50,17 @@ timestamp torto. Quatro opções cobrem o país, e o Brasil não tem horário de
 
 | Rótulo | POSIX TZ |
 | --- | --- |
-| Brasília (UTC−3) | `<-03>3` |
-| Manaus (UTC−4) | `<-04>4` |
-| Acre (UTC−5) | `<-05>5` |
-| Fernando de Noronha (UTC−2) | `<-02>2` |
+| Brasília (UTC−3) | `BRT3` |
+| Manaus (UTC−4) | `AMT4` |
+| Acre (UTC−5) | `ACT5` |
+| Fernando de Noronha (UTC−2) | `FNT2` |
+
+**Sem colchetes, de propósito (corrigido em 07/12/2026).** A tabela nasceu com a forma
+`<-03>3`, POSIX válida e a que o glibc lê. O newlib do ESP-IDF não entende os colchetes: lê o
+nome como `<` e `-03` como deslocamento a leste, e a placa mostrava Brasília em UTC+3, 6 h
+adiantada (19:47 com o celular em 13:47). Os testes nativos rodam no glibc e não pegam isso,
+então `test_no_option_uses_angle_brackets` trava a regressão. Placas com o valor antigo na
+NVS são convertidas ao ler (`normalizeLegacyTimezone`) e a NVS se atualiza no próximo save.
 
 ### `kCurrentSchema` sobe para 3, com degrau de migração
 
