@@ -11,12 +11,12 @@ chegar, **`/encerrar`** ao sair — definidos em `.claude/commands/`, versionado
 duas máquinas. Se ele estiver velho, confie no `git log` e nos docs, e diga ao
 usuário que ele estava desatualizado.
 
-Última atualização: 07/12/2026, no trabalho, com placa (depois do merge #94).
+Última atualização: 07/12/2026, no trabalho, com placa (depois do merge #97).
 
 ## Ao abrir numa máquina
 
 1. `git fetch && git switch developer && git pull` — tudo do `developer` está
-   na `main` (última promoção: #93; o #94 é só este arquivo e ainda não foi promovido). **Criar
+   na `main` (última promoção: #97, 07/12). **Criar
    branch sempre de `origin/developer`**: o `main`/`developer` locais podem estar velhos, e em
    07/12 uma branch saiu de um `main` local antigo, sem o `serial_monitor.py`
 2. Porta serial diferente da versionada? `platformio_override.ini` na raiz, ignorado pelo git,
@@ -98,10 +98,10 @@ Fechado em 29/09–03/10 (#90 a #93, promovido):
   **O #92 mudou o `sdkconfig.defaults`**: primeira compilação em qualquer máquina falha pelo
   débito 26, como deve. Ainda **não gravado na placa**
 
-Fechado em 07/12/2026:
+Fechado em 07/12/2026 (#95 a #97, promovido):
 
 - **Fuso 6 h adiantado, corrigido** ([PR #95](https://github.com/beliciobcardoso/esp32-roteador-4g/pull/95),
-  **aberto, não mergeado**): o newlib do ESP-IDF não lê `<-03>3` e mostrava Brasília em UTC+3.
+  mergeado e promovido, #95 e #97): o newlib do ESP-IDF não lê `<-03>3` e mostrava Brasília em UTC+3.
   A tabela passou a `BRT3`/`AMT4`/`ACT5`/`FNT2`, com conversão do valor antigo da NVS ao ler.
   Validado em placa (relógio igual ao do PC). Os testes nativos rodam no glibc e não pegam
   isso; `test_no_option_uses_angle_brackets` trava. Não investiguei por que o PRD 07 registra
@@ -111,7 +111,7 @@ Fechado em 07/12/2026:
 
 A placa da bancada roda a **captura GNSS `b1ef5f0`** (branch `tmp/captura-gnss-antena`, nunca
 mergear), no escritório, com a antena de GNSS instalada. Essa branch é anterior ao #95, então a
-hora na página dela sai com o fuso errado. Antes da captura rodava `f8a4f9c`, com a telemetria
+hora na página dela sai com o fuso errado; gravar uma build do `developer` traz a correção. Antes da captura rodava `f8a4f9c`, com a telemetria
 ligada como `bancada1` **a 3600 s** — sobra do teste; voltar pela página ao intervalo desejado. O `App version` do boot
 vale como prova de versão. Heap interno com PPP, AP e TLS de pé: livre ~170 KB, mínimo desde o
 boot ~156 KB (29/09, com o ISR da UART em IRAM; ~3 KB abaixo de antes). Depois de um OTA, mínimo
@@ -132,7 +132,7 @@ Servidor, painéis e alertas: [telemetria-mqtt](https://github.com/beliciobcardo
 Cadastro de unidade pelo `registrar-unidade` no container do broker (Terminal do Coolify).
 A `bancada1` já está cadastrada; a senha está na NVS da placa da bancada.
 
-**Revisar e mergear o PR #95 (fuso).** Em seguida, **no trabalho, com a placa:** repetir a
+**No trabalho, com a placa:** repetir a
 captura GNSS com a antena virada (cerâmico para cima) e a placa reiniciada — detalhes na Fase 11.
 Sem placa, a Fase 10 (acesso remoto, [PRD 13](prd/13-acesso-remoto.md)) é a próxima fase grande.
 
